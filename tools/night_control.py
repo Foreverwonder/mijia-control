@@ -6,10 +6,11 @@
     WorkBuddy automation（或 Windows 任务计划）每整点调用一次，按室温与时间调整空调，
     到 --until 时间自动关机。幂等：状态已对就不写；发现空调被手动关掉则不重开。
 
-策略（示例策略，<ac.model.demo> 制热实测）:
+策略（示例日期，<ac.model.demo> 制热实测）:
     - 室温 < 20.0℃ → 设定 23℃（兜底，别把人冻醒）
-    - 室温 20.0~22.5℃ → 设定 22℃（睡眠甜点区）
-    - 室温 > 22.5℃ → 设定 21℃（偏热，降 1 度省电）
+    - 其余一律 22℃（睡眠甜点区）
+      （00:35 起去掉「>22.5℃→21℃」：传感器分钟级抖动 22.5→24.1→23.1，
+       按瞬时值降档会让设定乱跳、体感忽冷忽热）
     - 全程制热 mode=5、1 档风、ECO 开、睡眠开、上下摆风关
     - >= --until（默认 08:30）或 --shutdown → 关电源 on-2=false
 
@@ -39,11 +40,9 @@ MODE_HEAT = 5
 FAN_LOW = 1
 
 # 夜间策略参数
-ROOM_COLD = 20.0     # 低于此温度 → 23℃
-ROOM_HOT = 22.5      # 高于此温度 → 21℃
-TARGET_NORMAL = 22
+ROOM_COLD = 20.0     # 低于此温度 → 23℃（兜底）
+TARGET_NORMAL = 22   # 其余一律 22℃（不按瞬时高温降档，传感器抖动大）
 TARGET_COLD = 23
-TARGET_HOT = 21
 
 
 def make_logger(log_path):
@@ -153,11 +152,8 @@ def main():
     # 3) 算目标
     room = st.get("temperature")
     target = TARGET_NORMAL
-    if isinstance(room, (int, float)):
-        if room < ROOM_COLD:
-            target = TARGET_COLD
-        elif room > ROOM_HOT:
-            target = TARGET_HOT
+    if isinstance(room, (int, float)) and room < ROOM_COLD:
+        target = TARGET_COLD
 
     want = {
         "mode": MODE_HEAT,

@@ -146,7 +146,9 @@ python tools/night_control.py --did <DID> --spec-type <SPEC_TYPE> \
   [--until 08:30] [--shutdown] [--dry-run] [--log night.log]
 ```
 
-- 室温 <20℃ → 23℃；20~22.5℃ → 22℃；>22.5℃ → 21℃；全程制热 mode=5、1 档风、ECO、睡眠、关摆风
+- 室温 <20℃ → 23℃；其余一律 22℃（不按瞬时高温降档：实测室温读数分钟级抖动大）；全程制热 mode=5、1 档风、ECO、睡眠、关摆风
+- 制热风向：`vertical-swing-included-angle=4`（向下）+ `vertical-swing=false`（固定向下）；默认 0 是水平平吹，热风会飘在天花板
+- 重启/默认会重置：2 档风、ECO 关、睡眠关、屏幕亮（on-6=true）、摆风角度 0
 - 到 `--until` 或 `--shutdown` → `on-2=false`；空调被手动关掉就不重开；幂等、写完读回核对
 
 ---
