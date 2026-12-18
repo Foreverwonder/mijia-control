@@ -137,6 +137,18 @@ key = 属性 `total-battery` 的 `siid.piid`（m4 上是 `8.6`；别的型号查
 - `references/api-endpoints.md` —— 登录流程、云端接口、错误码表
 - `references/ac-state-example.md` —— 状态快照示例（虚构数值，仅供对照字段）
 
+## 8. 夜间自动控温（脚本）
+
+`tools/night_control.py`：交给 automation / 任务计划每小时调用（或手动），按室温微调、到点关机。
+
+```bash
+python tools/night_control.py --did <DID> --spec-type <SPEC_TYPE> \
+  [--until 08:30] [--shutdown] [--dry-run] [--log night.log]
+```
+
+- 室温 <20℃ → 23℃；20~22.5℃ → 22℃；>22.5℃ → 21℃；全程制热 mode=5、1 档风、ECO、睡眠、关摆风
+- 到 `--until` 或 `--shutdown` → `on-2=false`；空调被手动关掉就不重开；幂等、写完读回核对
+
 ---
 
 底座：[Do1e/mijia-api](https://github.com/Do1e/mijia-api)（GPL-3.0）。本 Skill 是使用说明 + 实测踩坑，不包含其库代码。

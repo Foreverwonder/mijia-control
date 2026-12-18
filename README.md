@@ -44,6 +44,7 @@ Windows 建议 `command` 写 `mijiaAPI.exe` 的绝对路径；加完记得在客
 - 「制热调到 22 度、一档风」（如果它说防直吹开不了，正常的，制热不支持）
 - 「空调关了」
 - 「昨天用了多少电」
+- 定时 / 夜间控温：把 `tools/night_control.py` 挂到 hourly 的 automation 或计划任务上，它会按室温调温、到点关机（见 SKILL.md 第 8 节）
 
 ## 实测学到的事（详见 SKILL.md）
 
