@@ -1,0 +1,12 @@
+# 登录凭证绝不入库
+auth.json
+**/auth.json
+*.auth.json
+
+# Python
+__pycache__/
+*.pyc
+
+# local dumps
+dump/
+.env
