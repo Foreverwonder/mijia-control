@@ -143,10 +143,10 @@ key = 属性 `total-battery` 的 `siid.piid`（m4 上是 `8.6`；别的型号查
 
 ```bash
 python tools/night_control.py --did <DID> --spec-type <SPEC_TYPE> \
-  [--until 08:30] [--shutdown] [--dry-run] [--log night.log]
+  [--until 08:30] [--target 22] [--shutdown] [--dry-run] [--log night.log]
 ```
 
-- 室温 <20℃ → 23℃；其余一律 22℃（不按瞬时高温降档：实测室温读数分钟级抖动大）；全程制热 mode=5、1 档风、ECO、睡眠、关摆风
+- `--target` 定基准温度（默认 22）；室温 <20℃ → target+1 兜底；其余一律 target（不按瞬时高温降档：实测室温读数分钟级抖动大）；全程制热 mode=5、1 档风、ECO、睡眠、关摆风
 - 制热风向：`vertical-swing-included-angle=4`（向下）+ `vertical-swing=false`（固定向下）；默认 0 是水平平吹，热风会飘在天花板
 - 设固定角度有顺序坑：`vertical-swing=false` 时直接写 `angle=4` 过 1–2 分钟会被设备回滚成 0；要先写 `vertical-swing=true` 再写 `angle=4`，设备自动把 `vertical-swing` 置回 false、角度锁在 4
 - 重启/默认会重置：2 档风、ECO 关、睡眠关、屏幕亮（on-6=true）、摆风角度 0

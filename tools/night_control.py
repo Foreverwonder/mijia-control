@@ -7,15 +7,15 @@
     到 --until 时间自动关机。幂等：状态已对就不写；发现空调被手动关掉则不重开。
 
 策略（示例日期，<ac.model.demo> 制热实测）:
-    - 室温 < 20.0℃ → 设定 23℃（兜底，别把人冻醒）
-    - 其余一律 22℃（睡眠甜点区）
+    - 室温 < 20.0℃ → 设定 --target+1（兜底，别把人冻醒）
+    - 其余一律 --target（默认 22℃，可用参数改；示例设定 24℃）
       （00:35 起去掉「>22.5℃→21℃」：传感器分钟级抖动 22.5→24.1→23.1，
        按瞬时值降档会让设定乱跳、体感忽冷忽热）
     - 全程制热 mode=5、1 档风、ECO 开、睡眠开、上下摆风关
     - >= --until（默认 08:30）或 --shutdown → 关电源 on-2=false
 
 用法:
-    python night_control.py --did <DID> --spec-type <SPEC_TYPE>
+    python night_control.py --did <DID> --spec-type <SPEC_TYPE> [--target 22]
     python night_control.py ... --shutdown     # 立即关机（早上 8:30 的定时任务用）
     python night_control.py ... --dry-run      # 只打印不写
     python night_control.py ... --until 08:30  # 到点自动关机（默认 08:30）
@@ -40,9 +40,8 @@ MODE_HEAT = 5
 FAN_LOW = 1
 
 # 夜间策略参数
-ROOM_COLD = 20.0     # 低于此温度 → 23℃（兜底）
-TARGET_NORMAL = 22   # 其余一律 22℃（不按瞬时高温降档，传感器抖动大）
-TARGET_COLD = 23
+ROOM_COLD = 20.0      # 低于此温度 → --target + 1（兜底）
+TARGET_NORMAL = 22    # --target 默认值（不按瞬时高温降档，传感器抖动大）
 
 
 def make_logger(log_path):
@@ -77,6 +76,8 @@ def main():
     ap.add_argument("--spec-type", required=True, help="device spec_type (from `mijiaAPI -l`)")
     ap.add_argument("--auth-path", default=None, help="auth.json path (default ~/.config/mijia-api/auth.json)")
     ap.add_argument("--until", default="08:30", help="auto shutdown time HH:MM, default 08:30")
+    ap.add_argument("--target", type=float, default=TARGET_NORMAL,
+                    help=f"normal heating target °C (default {TARGET_NORMAL}); 室温<{ROOM_COLD}℃ 时临时 +1")
     ap.add_argument("--shutdown", action="store_true", help="shutdown now (on-2=false)")
     ap.add_argument("--dry-run", action="store_true", help="print actions without writing")
     ap.add_argument("--log", default=None, help="append log lines to this file")
@@ -151,9 +152,11 @@ def main():
 
     # 3) 算目标
     room = st.get("temperature")
-    target = TARGET_NORMAL
+    target = args.target
     if isinstance(room, (int, float)) and room < ROOM_COLD:
-        target = TARGET_COLD
+        target = args.target + 1
+    if float(target).is_integer():
+        target = int(target)
 
     want = {
         "mode": MODE_HEAT,
