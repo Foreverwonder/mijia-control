@@ -152,6 +152,8 @@ python tools/night_control.py --did <DID> --spec-type <SPEC_TYPE> \
 - 重启/默认会重置：2 档风、ECO 关、睡眠关、屏幕亮（on-6=true）、摆风角度 0
 - 改完 / 重启后要整组复核：读全 `on-2 / mode / target-temperature / fan-level / eco / sleep-mode / vertical-swing / vertical-swing-included-angle`，隔 ~1 分钟再读一遍确认没被回滚
 - 到 `--until` 或 `--shutdown` → `on-2=false`；空调被手动关掉就不重开；幂等、写完读回核对
+- 制热下 `eco=true` 会把设定温度**锁在 25℃ 上限**：写 30 读回 25；`eco=false` 后再写 30 才立住（sleep-mode 开着不影响 30）。要 26℃ 以上得关 ECO，且最后再写一遍 `target-temperature` + 等 40 秒读回
+- 每次重新开机（`on-2=true`）摆风角度会被冲回 0（水平平吹），开完机要照上面顺序重设 4
 
 ---
 
