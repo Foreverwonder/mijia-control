@@ -68,6 +68,8 @@ mijiaAPI statistics --did <DID> --key 8.6 --data_type stat_day_v3
 
 制热：`on-2="true"` → `mode="5"` → `target-temperature="22"`（16~31，0.5 步进）。
 
+制热默认经验（实测）：风速至少 3 档（1 档热得慢、室温难上来）；辅热 `heater` 默认关（10℃ 左右开电辅热很耗电，室温改善有限），复核时连只读的 `real-heater-switch`（12.4，电加热实际开关）一起看。
+
 制冷：`on-2="true"` → `mode="2"` → `target-temperature="26"`。除湿：`mode="3"` + `target-humidity="55"`（可调范围看 `humidity-range`）。送风：`mode="4"`。
 
 | 想要 | prop_name | 值 |
